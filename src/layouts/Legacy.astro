@@ -1,0 +1,29 @@
+---
+// Wraps a page exported from Webflow. Its head and body pass through unchanged;
+// this adds the motion script and the small styles that stop headings flashing before they animate.
+import { parseLegacy } from '../lib/legacy';
+interface Props { html: string }
+const { attrs, head, body } = parseLegacy(Astro.props.html);
+---
+<html lang="en" {...attrs}>
+  <head>
+    <Fragment set:html={head} />
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-init');
+    </script>
+    <style is:inline>
+      /* Headings stay hidden until the script splits them into lines. The animation below is a
+         safety net that reveals them after 3 seconds if the script never runs. */
+      html.motion-init h1.heading01,
+      html.motion-init h2.heading02,
+      html.motion-init h2.heading03 { visibility: hidden; animation: motion-failsafe 0s 3s forwards; }
+      @keyframes motion-failsafe { to { visibility: visible; } }
+    </style>
+  </head>
+  <body>
+    <Fragment set:html={body} />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

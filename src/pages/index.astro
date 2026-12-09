@@ -1,9 +1,5 @@
 ---
 import legacyHtml from '../legacy/index.html?raw';
-import { parseLegacy } from '../lib/legacy';
-const { attrs, head, body } = parseLegacy(legacyHtml);
+import Legacy from '../layouts/Legacy.astro';
 ---
-<html lang="en" {...attrs}>
-  <head><Fragment set:html={head} /></head>
-  <body><Fragment set:html={body} /></body>
-</html>
+<Legacy html={legacyHtml} />
