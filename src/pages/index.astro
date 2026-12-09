@@ -1,0 +1,8 @@
+---
+import { loadLegacy } from '../lib/legacy';
+const { attrs, head, body } = loadLegacy('index.html');
+---
+<html lang="en" {...attrs}>
+  <head><Fragment set:html={head} /></head>
+  <body><Fragment set:html={body} /></body>
+</html>

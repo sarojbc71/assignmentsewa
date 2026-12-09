@@ -1,0 +1,14 @@
+{
+  "name": "assignmentsewa",
+  "version": "1.0.0",
+  "description": "Assignment Sewa Nepal website, built with Astro",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  }
+}
