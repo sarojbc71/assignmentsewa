@@ -1,12 +1,12 @@
 # Builds the site on every push to main and publishes two branches:
-#   gh-pages  the real site, which Hostinger deploys to assignmentsewa.com
-#   preview   the same site built for GitHub Pages (Settings > Pages > Deploy from a branch: preview),
+#   gh-pages  the real site, which Hostinger deploys to assignmentsewa.com (main only)
+#   preview   the same site built for GitHub Pages (every branch) (Settings > Pages > Deploy from a branch: preview),
 #             so it can be opened at https://<user>.github.io/<repo>/ before it goes live
 name: Build and publish
 
 on:
   push:
-    branches: [main]
+    branches-ignore: [gh-pages, preview]
   workflow_dispatch:
 
 permissions:
@@ -26,9 +26,12 @@ jobs:
           node-version: 22
       - run: npm install
 
+      # Only main goes to the real site. Any other branch publishes the preview only.
       - name: Build the real site
+        if: github.ref == 'refs/heads/main'
         run: npm run build
       - name: Publish dist to gh-pages
+        if: github.ref == 'refs/heads/main'
         run: |
           cd dist
           touch .nojekyll

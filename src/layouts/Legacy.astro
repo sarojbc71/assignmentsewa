@@ -9,6 +9,7 @@ const { attrs, head, body } = parseLegacy(Astro.props.html);
   <head>
     <Fragment set:html={head} />
     <script is:inline>
+      document.documentElement.classList.add('faq-js');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-init');
     </script>
     <style is:inline>
@@ -17,6 +18,9 @@ const { attrs, head, body } = parseLegacy(Astro.props.html);
       html.motion-init h1.heading01,
       html.motion-init h2.heading02,
       html.motion-init h2.heading03 { visibility: hidden; animation: motion-failsafe 0s 3s forwards; }
+      /* FAQ answers start closed once the script is running; the script opens the first one. */
+      html.faq-js .faqs-answer-wrap { height: 0; opacity: 0; }
+      html.faq-js .faqs-heading-wrap { cursor: pointer; }
       @keyframes motion-failsafe { to { visibility: visible; } }
     </style>
   </head>
