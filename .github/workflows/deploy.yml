@@ -1,5 +1,7 @@
-# Builds the site and publishes it to the gh-pages branch on every push to main.
-# Hostinger deploys that branch to assignmentsewa.com automatically.
+# Builds the site on every push to main and publishes two branches:
+#   gh-pages  the real site, which Hostinger deploys to assignmentsewa.com
+#   preview   the same site built for GitHub Pages (Settings > Pages > Deploy from a branch: preview),
+#             so it can be opened at https://<user>.github.io/<repo>/ before it goes live
 name: Build and publish
 
 on:
@@ -23,7 +25,9 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run build
+
+      - name: Build the real site
+        run: npm run build
       - name: Publish dist to gh-pages
         run: |
           cd dist
@@ -34,3 +38,18 @@ jobs:
           git add -A
           git commit -q -m "Publish ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      - name: Build the GitHub Pages preview
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Publish dist to preview
+        run: |
+          cd dist
+          touch .nojekyll
+          git init -q -b preview
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Preview ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" preview
