@@ -1,6 +1,7 @@
 ---
-import { loadLegacy } from '../lib/legacy';
-const { attrs, head, body } = loadLegacy('terms-and-coditions.html');
+import legacyHtml from '../legacy/terms-and-coditions.html?raw';
+import { parseLegacy } from '../lib/legacy';
+const { attrs, head, body } = parseLegacy(legacyHtml);
 ---
 <html lang="en" {...attrs}>
   <head><Fragment set:html={head} /></head>

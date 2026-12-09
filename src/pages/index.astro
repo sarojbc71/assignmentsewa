@@ -1,6 +1,7 @@
 ---
-import { loadLegacy } from '../lib/legacy';
-const { attrs, head, body } = loadLegacy('index.html');
+import legacyHtml from '../legacy/index.html?raw';
+import { parseLegacy } from '../lib/legacy';
+const { attrs, head, body } = parseLegacy(legacyHtml);
 ---
 <html lang="en" {...attrs}>
   <head><Fragment set:html={head} /></head>
