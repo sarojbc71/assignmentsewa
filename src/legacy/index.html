@@ -403,6 +403,172 @@
         </div>
       </div>
     </section>
+    <section id="quote" class="pq-section">
+      <style>
+        .pq-section { padding: 96px 0; }
+        .pq-head { max-width: 600px; margin: 0 auto 64px; text-align: center; display: flex; flex-direction: column; gap: 20px; }
+        .pq-head p { margin: 0; color: var(--text-gray); }
+        .pq-grid { display: grid; grid-template-columns: minmax(0, 700fr) minmax(0, 408fr); gap: 40px; max-width: 1148px; margin: 0 auto; }
+        .pq-card { background: var(--off-white); border: 1px solid var(--border-color); border-radius: 16px; padding: 32px; }
+        .pq-card h3 { margin: 0 0 28px; font-family: var(--headings-font); font-size: 24px; font-weight: 500; color: var(--bg-dark); }
+        .pq-form { display: flex; flex-direction: column; gap: 20px; }
+        .pq-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .pq-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .pq-field label { font-family: Inter, Arial, sans-serif; font-size: 14px; font-weight: 500; color: var(--bg-dark); }
+        .pq-input { width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--white); font-family: Inter, Arial, sans-serif; font-size: 16px; color: var(--bg-dark); box-sizing: border-box; }
+        .pq-input::placeholder { color: #9a9a9a; }
+        .pq-input:focus { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
+        select.pq-input { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5l5 5 5-5' stroke='%23001825' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+        .pq-error { margin: 0; color: #e71010; font-family: Inter, Arial, sans-serif; font-size: 14px; }
+        .pq-form .button { align-self: flex-start; cursor: pointer; margin-top: 8px; }
+        .pq-result { background: var(--white); border-radius: 12px; padding: 20px 16px 24px; text-align: center; }
+        .pq-result-label { font-family: var(--headings-font); font-size: 20px; color: var(--bg-dark); }
+        .pq-result-value { margin-top: 12px; font-family: var(--headings-font); font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--brand-blue); }
+        .pq-note { margin: 20px 0 0; font-family: Inter, Arial, sans-serif; font-size: 13px; line-height: 1.5; text-align: center; color: var(--text-gray); }
+        .pq-divider { height: 1px; background: var(--border-color); margin: 28px 0; border: 0; }
+        .pq-reach h3 { margin-bottom: 16px; font-size: 22px; }
+        .pq-actions { display: flex; flex-direction: column; gap: 12px; }
+        .pq-actions .button { width: 100%; justify-content: center; box-sizing: border-box; }
+        .pq-actions .button.pq-outline { background: var(--white); color: var(--bg-dark); border: 1px solid var(--brand-blue); }
+        @media (max-width: 991px) {
+          .pq-section { padding: 64px 0; }
+          .pq-head { margin-bottom: 40px; }
+          .pq-grid { grid-template-columns: 1fr; gap: 24px; }
+        }
+        @media (max-width: 600px) {
+          .pq-card { padding: 24px 20px; }
+          .pq-row { grid-template-columns: 1fr; }
+          .pq-result-value { font-size: 36px; }
+        }
+      </style>
+      <div class="container-main">
+        <div class="pq-head">
+          <h2 class="heading02"><span class="text-color-blue">Get Your</span><br>Personalized Quote</h2>
+          <p>Upload your assignment details, word count, deadline, and subject area to get an instant price estimate.</p>
+        </div>
+        <div class="pq-grid">
+          <div class="pq-card">
+            <h3>Calculate Your Estimate</h3>
+            <form id="pq-form" class="pq-form" novalidate>
+              <div class="pq-row">
+                <div class="pq-field">
+                  <label for="pq-subject">Subject Area</label>
+                  <select id="pq-subject" class="pq-input" required>
+                    <option value="" selected disabled>Select one</option>
+                    <option value="science">Science</option>
+                    <option value="arts">Arts</option>
+                    <option value="management">Management</option>
+                    <option value="hotel">Hotel Management</option>
+                    <option value="business">Business &amp; Economics</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="pq-field">
+                  <label for="pq-words">Word Count</label>
+                  <input id="pq-words" class="pq-input" type="text" inputmode="numeric" autocomplete="off" placeholder="eg: 10,000" required>
+                </div>
+              </div>
+              <div class="pq-field">
+                <label for="pq-type">Project Type</label>
+                <select id="pq-type" class="pq-input" required>
+                  <option value="" selected disabled>Select Project type</option>
+                  <option value="assignment">Assignment</option>
+                  <option value="report">Project Report</option>
+                  <option value="presentation">Presentation</option>
+                  <option value="case">Case Study</option>
+                  <option value="fyp">Final Year Project</option>
+                  <option value="thesis">Thesis &amp; Dissertation</option>
+                </select>
+              </div>
+              <div class="pq-field">
+                <label for="pq-deadline">Deadline</label>
+                <input id="pq-deadline" class="pq-input" type="date" required>
+              </div>
+              <p id="pq-error" class="pq-error" role="alert" hidden></p>
+              <button type="submit" class="button form-button"><img src="images/form-btn-icon.svg" loading="lazy" alt="" class="btn-icon"><div>Calculate Price</div></button>
+            </form>
+          </div>
+          <div class="pq-card">
+            <div class="pq-result" aria-live="polite">
+              <div class="pq-result-label">Your project estimates</div>
+              <div class="pq-result-value" id="pq-range">&mdash;</div>
+            </div>
+            <p class="pq-note">* Note: This is just a rough estimate, our expert team will have to review your requirement for accurate project estimate. *</p>
+            <hr class="pq-divider">
+            <div class="pq-reach">
+              <h3>Reach out to us:</h3>
+              <div class="pq-actions">
+                <a id="pq-wa" href="https://wa.me/9779763450715" target="_blank" rel="noopener" class="button w-inline-block"><img src="images/whatsapp-icon.svg" loading="lazy" alt="" class="btn-icon"><div>Chat on WhatsApp</div></a>
+                <a href="https://wa.me/9779763450715?text=Hi%2C%20I%27d%20like%20to%20schedule%20a%20call%20about%20my%20project." target="_blank" rel="noopener" class="button pq-outline w-inline-block"><div>Schedule a Call</div></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          var form = document.getElementById('pq-form');
+          if (!form) return;
+          var subject = document.getElementById('pq-subject');
+          var words = document.getElementById('pq-words');
+          var type = document.getElementById('pq-type');
+          var deadline = document.getElementById('pq-deadline');
+          var err = document.getElementById('pq-error');
+          var out = document.getElementById('pq-range');
+          var wa = document.getElementById('pq-wa');
+
+          // Placeholder pricing. Change the numbers here when the real rates are ready.
+          var SUBJECT = { science: 1.05, arts: 1, management: 1, hotel: 1, business: 1.05, other: 1.1 };
+          var TYPE = { assignment: 1, report: 1, presentation: 0.95, case: 1, fyp: 1.1, thesis: 1.15 };
+          var LABEL = { science: 'Science', arts: 'Arts', management: 'Management', hotel: 'Hotel Management', business: 'Business & Economics', other: 'Other',
+            assignment: 'Assignment', report: 'Project Report', presentation: 'Presentation', case: 'Case Study', fyp: 'Final Year Project', thesis: 'Thesis & Dissertation' };
+
+          // Up to 10,000 words: $200-300. Above that it climbs $20 per 1,000 words (20,000 words: $400-500).
+          function base(w) {
+            var extra = w > 10000 ? (w - 10000) * 0.02 : 0;
+            return [200 + extra, 300 + extra];
+          }
+          // Closer deadlines cost more, further ones cost a little less.
+          function rush(days) {
+            if (days <= 3) return 1.25;
+            if (days <= 7) return 1.15;
+            if (days <= 14) return 1.05;
+            if (days <= 30) return 1;
+            if (days <= 60) return 0.95;
+            return 0.9;
+          }
+          function round5(n) { return Math.round(n / 5) * 5; }
+          function fail(msg) { err.textContent = msg; err.hidden = false; }
+
+          var now = new Date();
+          var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          deadline.min = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            err.hidden = true;
+            var w = parseInt(String(words.value).replace(/[^0-9]/g, ''), 10);
+            if (!subject.value) return fail('Please choose a subject area.');
+            if (!w || w < 100) return fail('Please enter a word count of at least 100.');
+            if (!type.value) return fail('Please choose a project type.');
+            if (!deadline.value) return fail('Please choose a deadline.');
+            var parts = deadline.value.split('-');
+            var due = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+            var days = Math.round((due - today) / 86400000);
+            if (isNaN(days) || days < 0) return fail('The deadline can’t be in the past.');
+
+            var f = SUBJECT[subject.value] * TYPE[type.value] * rush(days);
+            var b = base(w);
+            var lo = round5(b[0] * f), hi = round5(b[1] * f);
+            out.textContent = lo + '-' + hi + ' $';
+
+            var msg = 'Hi, I’d like a quote.\nSubject: ' + LABEL[subject.value] + '\nProject: ' + LABEL[type.value] +
+              '\nWord count: ' + w.toLocaleString('en-US') + '\nDeadline: ' + deadline.value + '\nEstimate: $' + lo + '-' + hi;
+            wa.href = 'https://wa.me/9779763450715?text=' + encodeURIComponent(msg);
+          });
+        })();
+      </script>
+    </section>
     <section id="faqs" class="faqs-section quote-section">
       <div class="container-main">
         <div class="flex-col16">
