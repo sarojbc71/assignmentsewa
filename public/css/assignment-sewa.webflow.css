@@ -92,6 +92,7 @@ strong {
 }
 
 .container-main.max-width1148px {
+  width: 100%;
   max-width: 1212px;
 }
 
@@ -243,10 +244,12 @@ strong {
 }
 
 .max-width600px {
+  width: 100%;
   max-width: 600px;
 }
 
 .max-width500px {
+  width: 100%;
   max-width: 500px;
 }
 
@@ -351,6 +354,7 @@ strong {
 }
 
 .max-width700px {
+  width: 100%;
   max-width: 700px;
 }
 
@@ -406,6 +410,7 @@ strong {
 }
 
 .max-width464px {
+  width: 100%;
   max-width: 464px;
 }
 
@@ -779,6 +784,7 @@ strong {
 }
 
 .max-width732px {
+  width: 100%;
   max-width: 732px;
 }
 
