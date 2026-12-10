@@ -99,11 +99,21 @@ function init() {
     gsap.from($$('.hero-img-item', hero), { y: 28, opacity: 0, scale: 0.95, duration: 1.1, ease: 'expo.out', stagger: 0.12, delay: 0.35 });
   }
 
-  // Section headings.
+  // Everything below is kept gentle: short distances, soft easing, and each thing plays once.
+  const EASE = 'power3.out';
+  const reveal = (targets: HTMLElement[], trigger: Element, vars: gsap.TweenVars = {}, start = 'top 88%') =>
+    targets.length &&
+    gsap.from(targets, {
+      y: 20, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.08, clearProps: 'opacity,transform',
+      scrollTrigger: { trigger, start, once: true },
+      ...vars,
+    });
+
+  // Section headings: lines rise out of a mask.
   for (const h of $$('h2.heading02, h2.heading03')) {
     split(h, (lines) =>
       gsap.from(lines, {
-        yPercent: 105, duration: 1, ease: 'expo.out', stagger: 0.08,
+        yPercent: 100, duration: 0.9, ease: EASE, stagger: 0.07,
         scrollTrigger: { trigger: h, start: 'top 88%', once: true },
       }),
     );
@@ -111,24 +121,54 @@ function init() {
   // Any other top-level heading (for example on the terms page).
   for (const h of $$('h1.heading01')) if (!hero?.contains(h)) split(h);
 
-  // Cards and items rise in one after another.
+  // Cards and items, one after another. These containers are also skipped by the text reveal below.
   const groups: [string, string][] = [
     ['.service-block-grid', '.service-card'],
     ['.stats-grid-block', '.stats-grid-item'],
     ['.country-block', '.nation-item'],
     ['.why-us-block', '.why-us-card'],
+    ['.process-grid-block', '.process-step-block'],
     ['.pq-grid', '.pq-card'],
     ['.faqs-wrapper', '.faqs-item'],
+    ['.footer-link-group', '.footer-link-item'],
   ];
+  const ITEMS = groups.map(([, item]) => item).concat('.reviews-slider', '.hero-section', '.legal-page-section', '.footer-top-block > .flex-col32').join(', ');
   for (const [box, item] of groups) {
     const wrap = $(box);
-    if (!wrap) continue;
-    gsap.from($$(item, wrap), {
-      y: 36, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09,
-      clearProps: 'opacity,transform',
-      scrollTrigger: { trigger: wrap, start: 'top 85%', once: true },
+    if (wrap) reveal($$(item, wrap), wrap, { y: 24 }, 'top 85%');
+  }
+  // The testimonial slider moves its own slides, so it fades in as one piece.
+  const slider = $('.reviews-slider');
+  if (slider) reveal([slider], slider, { y: 24 });
+
+  // Small labels above headings fade up just ahead of the heading.
+  for (const label of $$('.p_small')) {
+    if (label.closest(ITEMS) || !label.parentElement?.querySelector(':scope > h2, :scope > div > h2')) continue;
+    reveal([label], label, { y: 10, duration: 0.7 });
+  }
+
+  // Intro paragraphs split into lines that drift up softly.
+  for (const para of $$('section p')) {
+    if (para.closest(ITEMS) || para.hidden) continue;
+    SplitText.create(para, {
+      type: 'lines', mask: 'lines', autoSplit: true,
+      onSplit: (self) =>
+        gsap.from(self.lines, {
+          yPercent: 100, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06, delay: 0.1,
+          scrollTrigger: { trigger: para, start: 'top 90%', once: true },
+        }),
     });
   }
+
+  // Buttons under the text come in last.
+  for (const btns of $$('section .btn-wrap')) {
+    if (btns.closest(ITEMS)) continue;
+    reveal($$(':scope > *', btns), btns, { y: 14, delay: 0.2 });
+  }
+
+  // Footer brand block.
+  const brand = $('.footer-top-block > .flex-col32');
+  if (brand) reveal([brand], brand, { y: 16 });
 
   // The line behind the process steps draws itself as the section scrolls through the screen.
   const line = $('.process-line-inner');
