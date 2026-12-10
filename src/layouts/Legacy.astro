@@ -28,6 +28,8 @@ const { attrs, head, body } = parseLegacy(Astro.props.html);
     <Fragment set:html={body} />
     <script>
       import '../scripts/motion';
+      // The quote form's deadline calendar. Loaded only on pages that have one.
+      if (document.querySelector('calendar-date')) import('cally');
     </script>
   </body>
 </html>

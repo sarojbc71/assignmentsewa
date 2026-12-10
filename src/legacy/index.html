@@ -419,6 +419,28 @@
         .pq-input::placeholder { color: #9a9a9a; }
         .pq-input:focus { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
         select.pq-input { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5l5 5 5-5' stroke='%23001825' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+        .pq-date-wrap { position: relative; }
+        .pq-date-input { padding-right: 48px; cursor: pointer; caret-color: transparent; }
+        .pq-date-icon { position: absolute; right: 16px; top: 16px; width: 20px; height: 20px; color: #6b7280; pointer-events: none; }
+        .pq-cal-pop { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; padding: 16px; background: var(--white); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 24, 37, .12); }
+        .pq-cal-pop[hidden] { display: none; }
+        .pq-cal { font-family: Inter, Arial, sans-serif; color: var(--bg-dark); }
+        .pq-cal::part(header) { margin-bottom: 8px; }
+        .pq-cal::part(heading) { font-family: var(--headings-font); font-size: 16px; font-weight: 500; }
+        .pq-cal::part(button) { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--bg-dark); cursor: pointer; }
+        .pq-cal::part(button):hover { background: var(--off-white); }
+        .pq-cal::part(disabled) { opacity: .3; cursor: default; }
+        .pq-cal svg { width: 16px; height: 16px; }
+        .pq-cal calendar-month::part(heading) { display: none; }
+        .pq-cal calendar-month::part(th) { width: 40px; height: 32px; font-size: 12px; font-weight: 500; color: #9a9a9a; }
+        .pq-cal calendar-month::part(button) { width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; font-family: inherit; font-size: 14px; color: var(--bg-dark); cursor: pointer; }
+        .pq-cal calendar-month::part(button):hover { background: var(--off-white); }
+        .pq-cal calendar-month::part(button):focus-visible { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
+        .pq-cal calendar-month::part(today) { color: var(--brand-blue); font-weight: 600; }
+        .pq-cal calendar-month::part(selected) { background: var(--brand-blue); color: var(--white); }
+        .pq-cal calendar-month::part(disallowed) { color: #c8c8c8; background: transparent; cursor: default; }
+        .pq-cal calendar-month::part(outside) { color: #c8c8c8; }
+        .pq-result-value.is-placeholder { color: #c3d6e6; }
         .pq-error { margin: 0; color: #e71010; font-family: Inter, Arial, sans-serif; font-size: 14px; }
         .pq-form .button { align-self: flex-start; cursor: pointer; margin-top: 8px; }
         .pq-result { background: var(--white); border-radius: 12px; padding: 20px 16px 24px; text-align: center; }
@@ -482,7 +504,18 @@
               </div>
               <div class="pq-field">
                 <label for="pq-deadline">Deadline</label>
-                <input id="pq-deadline" class="pq-input" type="date" required>
+                <div class="pq-date-wrap">
+                  <input id="pq-deadline" class="pq-input pq-date-input" type="text" readonly placeholder="Select a date" autocomplete="off" aria-haspopup="dialog" aria-expanded="false" aria-controls="pq-cal-pop" required>
+                  <svg class="pq-date-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5h14M7 2.75v3M13 2.75v3"/></svg>
+                  <div id="pq-cal-pop" class="pq-cal-pop" role="dialog" aria-label="Choose a deadline" hidden>
+                    <calendar-date id="pq-cal" class="pq-cal">
+                      <svg slot="previous" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Previous month"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>
+                      <svg slot="next" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Next month"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+                      <calendar-heading slot="heading" month="long" year="numeric"></calendar-heading>
+                      <calendar-month></calendar-month>
+                    </calendar-date>
+                  </div>
+                </div>
               </div>
               <p id="pq-error" class="pq-error" role="alert" hidden></p>
               <button type="submit" class="button form-button"><div>Calculate Price</div></button>
@@ -491,7 +524,7 @@
           <div class="pq-card">
             <div class="pq-result" aria-live="polite">
               <div class="pq-result-label">Your project estimates</div>
-              <div class="pq-result-value" id="pq-range">&mdash;</div>
+              <div class="pq-result-value is-placeholder" id="pq-range">eg: 200$</div>
             </div>
             <p class="pq-note">* Note: This is just a rough estimate, our expert team will have to review your requirement for accurate project estimate. *</p>
             <hr class="pq-divider">
@@ -542,7 +575,39 @@
 
           var now = new Date();
           var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-          deadline.min = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+          // The deadline field opens a calendar (the Cally web component, loaded by the page layout).
+          // The chosen date is kept as YYYY-MM-DD in data-value; the field shows it as e.g. "Dec 24, 2026".
+          var pop = document.getElementById('pq-cal-pop');
+          var cal = document.getElementById('pq-cal');
+          var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+          cal.setAttribute('min', iso(today));
+          function openCal() {
+            if (!pop.hidden) return;
+            pop.hidden = false;
+            deadline.setAttribute('aria-expanded', 'true');
+            if (cal.focus) setTimeout(function () { cal.focus(); }, 0);
+          }
+          function closeCal(refocus) {
+            if (pop.hidden) return;
+            pop.hidden = true;
+            deadline.setAttribute('aria-expanded', 'false');
+            if (refocus) deadline.focus();
+          }
+          deadline.addEventListener('click', function () { pop.hidden ? openCal() : closeCal(false); });
+          deadline.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); openCal(); }
+          });
+          pop.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCal(true); });
+          document.addEventListener('click', function (e) {
+            if (!pop.hidden && !pop.contains(e.target) && e.target !== deadline) closeCal(false);
+          });
+          cal.addEventListener('change', function () {
+            var p = cal.value.split('-');
+            var d = new Date(+p[0], +p[1] - 1, +p[2]);
+            deadline.dataset.value = cal.value;
+            deadline.value = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            closeCal(true);
+          });
 
           form.addEventListener('submit', function (e) {
             e.preventDefault();
@@ -551,8 +616,8 @@
             if (!subject.value) return fail('Please choose a subject area.');
             if (!w || w < 100) return fail('Please enter a word count of at least 100.');
             if (!type.value) return fail('Please choose a project type.');
-            if (!deadline.value) return fail('Please choose a deadline.');
-            var parts = deadline.value.split('-');
+            if (!deadline.dataset.value) return fail('Please choose a deadline.');
+            var parts = deadline.dataset.value.split('-');
             var due = new Date(+parts[0], +parts[1] - 1, +parts[2]);
             var days = Math.round((due - today) / 86400000);
             if (isNaN(days) || days < 0) return fail('The deadline can’t be in the past.');
@@ -561,6 +626,7 @@
             var b = base(w);
             var lo = round5(b[0] * f), hi = round5(b[1] * f);
             out.textContent = lo + '-' + hi + ' $';
+            out.classList.remove('is-placeholder');
 
             var msg = 'Hi, I’d like a quote.\nSubject: ' + LABEL[subject.value] + '\nProject: ' + LABEL[type.value] +
               '\nWord count: ' + w.toLocaleString('en-US') + '\nDeadline: ' + deadline.value + '\nEstimate: $' + lo + '-' + hi;
