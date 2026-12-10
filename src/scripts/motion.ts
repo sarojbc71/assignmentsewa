@@ -99,23 +99,44 @@ function init() {
     gsap.from($$('.hero-img-item', hero), { y: 28, opacity: 0, scale: 0.95, duration: 1.1, ease: 'expo.out', stagger: 0.12, delay: 0.35 });
   }
 
-  // Everything below is kept gentle: short distances, soft easing, and each thing plays once.
+  // Everything below plays when it scrolls into view, once. It waits for the browser to report the
+  // element on screen (IntersectionObserver), not for positions measured at load: lazy images below
+  // the fold have no height yet then, which made every section look "in view" and play straight away.
   const EASE = 'power3.out';
-  const reveal = (targets: HTMLElement[], trigger: Element, vars: gsap.TweenVars = {}, start = 'top 88%') =>
+  const shown = new WeakSet<Element>();
+  const waiting = new Map<Element, () => void>();
+  const io = (pct: number) =>
+    new IntersectionObserver((entries, obs) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        obs.unobserve(e.target);
+        shown.add(e.target);
+        waiting.get(e.target)?.();
+        waiting.delete(e.target);
+      }
+    }, { rootMargin: `0px 0px -${pct}% 0px` });
+  const observers = new Map<number, IntersectionObserver>();
+  // Play `anim` when `trigger` comes `pct`% above the bottom of the screen. If it was already shown
+  // (a line re-split on resize), jump straight to the end.
+  function onView(trigger: Element, anim: gsap.core.Animation, pct = 12) {
+    if (shown.has(trigger)) { anim.progress(1); return anim; }
+    anim.pause(0);
+    waiting.set(trigger, () => anim.play());
+    if (!observers.has(pct)) observers.set(pct, io(pct));
+    observers.get(pct)!.observe(trigger);
+    return anim;
+  }
+  const reveal = (targets: HTMLElement[], trigger: Element, vars: gsap.TweenVars = {}, pct = 12) =>
     targets.length &&
-    gsap.from(targets, {
+    onView(trigger, gsap.from(targets, {
       y: 20, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.08, clearProps: 'opacity,transform',
-      scrollTrigger: { trigger, start, once: true },
       ...vars,
-    });
+    }), pct);
 
   // Section headings: lines rise out of a mask.
   for (const h of $$('h2.heading02, h2.heading03')) {
     split(h, (lines) =>
-      gsap.from(lines, {
-        yPercent: 100, duration: 0.9, ease: EASE, stagger: 0.07,
-        scrollTrigger: { trigger: h, start: 'top 88%', once: true },
-      }),
+      onView(h, gsap.from(lines, { yPercent: 100, duration: 0.9, ease: EASE, stagger: 0.07 })),
     );
   }
   // Any other top-level heading (for example on the terms page).
@@ -135,7 +156,7 @@ function init() {
   const ITEMS = groups.map(([, item]) => item).concat('.reviews-slider', '.hero-section', '.legal-page-section', '.footer-top-block > .flex-col32').join(', ');
   for (const [box, item] of groups) {
     const wrap = $(box);
-    if (wrap) reveal($$(item, wrap), wrap, { y: 24 }, 'top 85%');
+    if (wrap) reveal($$(item, wrap), wrap, { y: 24 }, 15);
   }
   // The testimonial slider moves its own slides, so it fades in as one piece.
   const slider = $('.reviews-slider');
@@ -153,10 +174,7 @@ function init() {
     SplitText.create(para, {
       type: 'lines', mask: 'lines', autoSplit: true,
       onSplit: (self) =>
-        gsap.from(self.lines, {
-          yPercent: 100, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06, delay: 0.1,
-          scrollTrigger: { trigger: para, start: 'top 90%', once: true },
-        }),
+        onView(para, gsap.from(self.lines, { yPercent: 100, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06, delay: 0.1 }), 10),
     });
   }
 
