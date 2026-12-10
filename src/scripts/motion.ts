@@ -76,14 +76,20 @@ if (!reduced) {
   gsap.ticker.lagSmoothing(0);
 }
 
-/* ---------- Headings: masked lines that rise ---------- */
-function split(el: HTMLElement, animate?: (lines: HTMLElement[]) => gsap.core.Animation) {
-  const s = SplitText.create(el, {
+/* ---------- Text split into lines that rise ---------- */
+// The text is split into lines only while it animates. As soon as the animation ends the split is
+// reverted, so the element holds its original text again: screen readers and search engines read it
+// as one sentence, not as a stack of separate lines.
+function split(el: HTMLElement, animate: (lines: HTMLElement[]) => gsap.core.Animation) {
+  SplitText.create(el, {
     type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
-    onSplit: animate ? (self) => animate(self.lines as HTMLElement[]) : undefined,
+    onSplit: (self) => {
+      const anim = animate(self.lines as HTMLElement[]);
+      anim.eventCallback('onComplete', () => requestAnimationFrame(() => self.revert()));
+      return anim;
+    },
   });
   el.style.visibility = 'visible';
-  return s;
 }
 
 function init() {
@@ -140,7 +146,7 @@ function init() {
     );
   }
   // Any other top-level heading (for example on the terms page).
-  for (const h of $$('h1.heading01')) if (!hero?.contains(h)) split(h);
+  for (const h of $$('h1.heading01')) if (!hero?.contains(h)) h.style.visibility = 'visible';
 
   // Cards and items, one after another. These containers are also skipped by the text reveal below.
   const groups: [string, string][] = [
@@ -171,11 +177,9 @@ function init() {
   // Intro paragraphs split into lines that drift up softly.
   for (const para of $$('section p')) {
     if (para.closest(ITEMS) || para.hidden) continue;
-    SplitText.create(para, {
-      type: 'lines', mask: 'lines', autoSplit: true,
-      onSplit: (self) =>
-        onView(para, gsap.from(self.lines, { yPercent: 100, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06, delay: 0.1 }), 10),
-    });
+    split(para, (lines) =>
+      onView(para, gsap.from(lines, { yPercent: 100, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06, delay: 0.1 }), 10),
+    );
   }
 
   // Buttons under the text come in last.
