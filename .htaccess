@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# 1. Redirect /index or /index.html to root
+RewriteCond %{THE_REQUEST} \s/(index|index\.html)\s [NC]
+RewriteRule ^ / [R=301,L]
+
+# 2. Redirect .html URLs to clean URLs (supports subfolders)
+RewriteCond %{THE_REQUEST} \s/([^\s]+)\.html [NC]
+RewriteRule ^ %1 [R=301,L]
+
+# 3. Internally rewrite clean URLs to .html files
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
